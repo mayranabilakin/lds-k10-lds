@@ -56,8 +56,18 @@ with st.sidebar:
     jangka_panjang = profil.startswith("Investor")
     st.divider()
     awal_min, akhir_max = df.index.min().date(), df.index.max().date()
-    pilih_tgl = st.date_input("Rentang tanggal", value=(awal_min, akhir_max), min_value=awal_min, max_value=akhir_max,
-                              format="YYYY-MM-DD", help="Berlaku untuk tab Deskriptif dan Diagnostik.")
+    PRESET = {"Seluruh data": None, "5 tahun terakhir": 5, "3 tahun terakhir": 3, "1 tahun terakhir": 1}
+    pilih_rentang = st.selectbox("Rentang waktu", list(PRESET) + ["Pilih tanggal sendiri"],
+                                 help="Berlaku untuk tab Deskriptif dan Diagnostik.")
+    tgl_akhir = akhir_max
+    if pilih_rentang == "Pilih tanggal sendiri":
+        tgl_awal = st.date_input("Tanggal awal", value=max(awal_min, (pd.Timestamp(akhir_max) - pd.DateOffset(years=3)).date()),
+                                 min_value=awal_min, max_value=akhir_max, format="YYYY-MM-DD")
+        tgl_akhir = st.date_input("Tanggal akhir", value=akhir_max, min_value=awal_min, max_value=akhir_max, format="YYYY-MM-DD")
+    elif PRESET[pilih_rentang] is None:
+        tgl_awal = awal_min
+    else:
+        tgl_awal = max(awal_min, (pd.Timestamp(akhir_max) - pd.DateOffset(years=PRESET[pilih_rentang])).date())
     st.caption("Berlaku untuk tab 1 (Deskriptif) dan 2 (Diagnostik). Tab Prediktif & Preskriptif selalu memakai seluruh data: "
                "model butuh riwayat panjang dan saran memakai kondisi terbaru.")
     st.divider()
@@ -75,9 +85,8 @@ st.caption("Emas (GC=F) + dolar AS, real yield, VIX, inflasi AS · Kelompok 10 L
 t1, t2, t3, t4, t5 = st.tabs(["1 · Deskriptif", "2 · Diagnostik", "3 · Prediktif", "4 · Preskriptif", "Data & kualitas"])
 c = df["Close"]                      # seluruh data (tab Prediktif & Preskriptif)
 ret = c.pct_change()
-if isinstance(pilih_tgl, (tuple, list)) and len(pilih_tgl) == 2:
-    tgl_awal, tgl_akhir = pilih_tgl
-else:                                # pemilihan tanggal baru setengah jalan (baru satu ujung dipilih)
+if tgl_awal >= tgl_akhir:
+    st.sidebar.warning("Tanggal awal harus sebelum tanggal akhir. Memakai seluruh data.")
     tgl_awal, tgl_akhir = awal_min, akhir_max
 dff = df.loc[str(tgl_awal):str(tgl_akhir)]
 if len(dff) < 250:
@@ -98,7 +107,7 @@ def gaya_korelasi(tabel, fmt="{:.2f}"):
 with t1:
     st.subheader("Apa yang terjadi pada harga emas?")
     st.caption(f"Periode ditampilkan: **{dff.index.min().date()}** s/d **{dff.index.max().date()}** ({len(dff):,} hari bursa). "
-               "Ubah lewat 'Rentang tanggal' di sidebar.")
+               "Ubah lewat 'Rentang waktu' di sidebar.")
     last = cf.iloc[-1]
 
     def chg(days):
@@ -169,6 +178,7 @@ with t2:
     st.subheader("Mengapa harga emas bergerak?")
     st.caption("Korelasi menunjukkan keterkaitan, bukan sebab-akibat. Yang dihitung adalah **perubahan** (bukan level, agar tidak menyesatkan karena tren) "
                "dan faktor memakai **tanggal yang sama** dengan emas.")
+    st.caption(f"Periode analisis: **{dff.index.min().date()}** s/d **{dff.index.max().date()}** ({len(dff):,} hari bursa). Ubah lewat 'Rentang waktu' di sidebar.")
     chg1, kor = dg["chg1"], dg["kor"]
     s1, s2, s3, s4 = st.tabs(["Korelasi faktor", "Rezim volatilitas (VIX)", "Rezim real yield", "Stabilitas per tahun"])
 
