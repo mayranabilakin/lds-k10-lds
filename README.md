@@ -27,9 +27,15 @@ Proyek Lab Data Sains yang membantu membaca pergerakan harga emas dan mengambil 
 
 - `app.py`: dashboard
 - `src/data.py`: ambil dan gabung data, cek kualitas
-- `src/modeling.py`: fitur, model, walk-forward
+- `src/analisis.py`: korelasi, rezim volatilitas & real yield (Tahap 2–3)
+- `src/risiko.py`: uji arah, prakiraan volatilitas (EWMA), rentang ketidakpastian (prediktif)
 - `src/prescriptive.py`: aturan keputusan dan backtest
-- `notebooks/01_data_dan_kualitas.ipynb`: notebook data dan cek kualitas
+- `src/modeling.py`: fitur teknikal (RSI, ATR) dan model lama (tidak lagi dipakai dashboard untuk prediksi)
+- `notebooks/02_tahap1_konsolidasi_pembersihan.ipynb`: Tahap 1, gabung data & bersihkan
+- `notebooks/03_tahap2_eda.ipynb`: Tahap 2, EDA (statistik, tren, distribusi, korelasi)
+- `notebooks/04_tahap3_rezim.ipynb`: Tahap 3, rezim volatilitas & real yield
+- `notebooks/05_prediktif_pilih_algoritma.ipynb`: pilihan algoritma prediktif dengan walk-forward
+- `notebooks/01_data_dan_kualitas.ipynb`: notebook awal (versi lama dari Tahap 1)
 - `data/sampel/`: data cadangan jika unduhan gagal
 - `LOG-AI.md`: catatan progres
 

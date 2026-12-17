@@ -1,0 +1,9 @@
+,,Skill vs baseline,RMSE (%),Akurasi arah (%),Skill vs rata-rata,Skill vs naif,MAE volatilitas (poin %)
+Return 20 hari,Baseline (rata-rata historis),0.0,4.9084760223603805,58.07736063708761,,,
+Return 20 hari,Ridge (alpha=1000),-0.028314723942247877,4.977482032236738,58.24800910125142,,,
+Return 20 hari,Gradient Boosting,-0.13041064577014128,5.21872957710015,55.17633674630261,,,
+Return 20 hari,Logistic (arah),,,51.30830489192264,,,
+Volatilitas 20 hari,Rata-rata historis,,,,0.0,-0.4296999639290564,6.062146284086305
+Volatilitas 20 hari,Ridge (alpha=10),,,,0.32368617195824023,0.03307414444397405,5.146370889944223
+Volatilitas 20 hari,Gradient Boosting,,,,0.3153793425022734,0.021197870670413455,5.297150417864051
+Volatilitas 20 hari,Tebakan naif (vol 20 hari lalu),,,,0.3005525458279851,0.0,5.804406668000362

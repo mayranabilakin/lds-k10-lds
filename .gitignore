@@ -224,3 +224,6 @@ __marimo__/
 
 .env
 data/mentah/
+
+# Cache data hasil unduhan otomatis (dibuat ulang saat dashboard dijalankan)
+data/cache/

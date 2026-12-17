@@ -1,0 +1,14 @@
+{
+ "tanggal_data": "2026-12-17",
+ "harga_terakhir": 3731.300048828125,
+ "volatilitas_ewma_tahunan_pct": 28.7781431872778,
+ "volatilitas_rata_historis_pct": 15.773537364973018,
+ "horizon_hari": 20,
+ "rentang80_return_pct": [
+  -8.192241769417848,
+  13.884450406553475
+ ],
+ "median_return_pct": 1.2868266000539863,
+ "peluang_naik_historis_pct": 56.57894736842105,
+ "model_arah_mengalahkan_baseline": false
+}
