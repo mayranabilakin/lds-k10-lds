@@ -18,7 +18,8 @@ from src.prescriptive import backtest, rekomendasi_jangka_panjang, rekomendasi_t
 
 st.set_page_config(page_title="Dashboard Keputusan Emas", page_icon="🪙", layout="wide")
 
-GOLD, BLUE, RED, GREY, GREEN = "#B45309", "#2563EB", "#DC2626", "#6B7280", "#15803D"
+GOLD, BLUE, RED, GREY, GREEN = "#F2B134", "#4F9DFF", "#F0605D", "#9AA5B1", "#34C38F"
+RED_FILL = "rgba(240, 96, 93, 0.35)"
 FAKTOR = {"Dolar": "Indeks dolar AS (broad)", "RealYield": "Real yield 10Y (%)", "VIX": "VIX", "CPI_YoY": "Inflasi CPI YoY (%)"}
 
 
@@ -29,14 +30,14 @@ def muat():
 
 
 @st.cache_data(ttl=3600, show_spinner="Menghitung analisis diagnostik & rezim…")
-def analisis(kunci: str):
+def analisis(kunci: str, awal: str, akhir: str):
     df, _ = muat()
+    df = df.loc[awal:akhir]
     sama = A.tanggal_sama(df)
     chg1, chg20 = A.perubahan(sama, 1), A.perubahan(sama, 20)
     ry = A.rezim_realyield(df, sama)
     return {"chg1": chg1, "chg20": chg20, "kor": A.korelasi_statis(chg1, chg20), "lag": A.korelasi_lag(chg1),
-            "vix": A.rezim_vix(sama), "ry": ry, "thn": A.korelasi_per_tahun(sama), "gab": A.rezim_gabungan(df, ry),
-            "ma200": A.uji_aturan_ma200(df)}
+            "vix": A.rezim_vix(sama), "ry": ry, "thn": A.korelasi_per_tahun(sama), "gab": A.rezim_gabungan(df, ry)}
 
 
 @st.cache_data(ttl=3600, show_spinner="Menguji model prediksi (walk-forward) — sekitar 20 detik…")
@@ -54,6 +55,12 @@ with st.sidebar:
     profil = st.radio("Profil pengambil keputusan", ["Investor jangka panjang (nabung emas)", "Trader / investor jangka pendek"])
     jangka_panjang = profil.startswith("Investor")
     st.divider()
+    awal_min, akhir_max = df.index.min().date(), df.index.max().date()
+    pilih_tgl = st.date_input("Rentang tanggal", value=(awal_min, akhir_max), min_value=awal_min, max_value=akhir_max,
+                              format="YYYY-MM-DD", help="Berlaku untuk tab Deskriptif dan Diagnostik.")
+    st.caption("Berlaku untuk tab 1 (Deskriptif) dan 2 (Diagnostik). Tab Prediktif & Preskriptif selalu memakai seluruh data: "
+               "model butuh riwayat panjang dan saran memakai kondisi terbaru.")
+    st.divider()
     if st.button("🔄 Perbarui data sekarang", width="stretch"):
         st.cache_data.clear()
         st.rerun()
@@ -66,9 +73,19 @@ st.title("Analisis & Keputusan Harga Emas")
 st.caption("Emas (GC=F) + dolar AS, real yield, VIX, inflasi AS · Kelompok 10 Lab Data Sains")
 
 t1, t2, t3, t4, t5 = st.tabs(["1 · Deskriptif", "2 · Diagnostik", "3 · Prediktif", "4 · Preskriptif", "Data & kualitas"])
-c = df["Close"]
+c = df["Close"]                      # seluruh data (tab Prediktif & Preskriptif)
 ret = c.pct_change()
-dg = analisis(kunci)
+if isinstance(pilih_tgl, (tuple, list)) and len(pilih_tgl) == 2:
+    tgl_awal, tgl_akhir = pilih_tgl
+else:                                # pemilihan tanggal baru setengah jalan (baru satu ujung dipilih)
+    tgl_awal, tgl_akhir = awal_min, akhir_max
+dff = df.loc[str(tgl_awal):str(tgl_akhir)]
+if len(dff) < 250:
+    st.sidebar.warning("Rentang terlalu pendek (minimal ±1 tahun bursa, ±250 hari) agar analisis bermakna. Memakai seluruh data.")
+    dff = df
+cf = dff["Close"]                    # data terfilter (tab Deskriptif & Diagnostik)
+retf = cf.pct_change()
+dg = analisis(kunci, str(dff.index.min().date()), str(dff.index.max().date()))
 pr = prediktif(kunci)
 pk = pr["prakiraan"]
 
@@ -80,56 +97,56 @@ def gaya_korelasi(tabel, fmt="{:.2f}"):
 # ================================================================= 1. DESKRIPTIF
 with t1:
     st.subheader("Apa yang terjadi pada harga emas?")
-    last = c.iloc[-1]
+    st.caption(f"Periode ditampilkan: **{dff.index.min().date()}** s/d **{dff.index.max().date()}** ({len(dff):,} hari bursa). "
+               "Ubah lewat 'Rentang tanggal' di sidebar.")
+    last = cf.iloc[-1]
 
     def chg(days):
-        return (last / c.iloc[-1 - days] - 1) * 100 if len(c) > days else np.nan
+        return (last / cf.iloc[-1 - days] - 1) * 100 if len(cf) > days else np.nan
 
-    dd = (last / c.tail(252).max() - 1) * 100
+    dd = (last / cf.tail(252).max() - 1) * 100
+    ew = R.ewma_vol(retf * 100)
     k = st.columns(5)
-    k[0].metric("Harga terakhir", f"${last:,.0f}", f"{chg(1):+.2f}% hari ini")
-    k[1].metric("1 bulan", f"{chg(21):+.1f}%")
-    k[2].metric("1 tahun", f"{chg(252):+.1f}%")
+    k[0].metric("Harga akhir periode", f"${last:,.0f}", f"{chg(1):+.2f}% hari terakhir")
+    k[1].metric("1 bulan terakhir", f"{chg(21):+.1f}%")
+    k[2].metric("1 tahun terakhir", f"{chg(252):+.1f}%")
     k[3].metric("Jarak dari puncak 1 th", f"{dd:.1f}%")
-    k[4].metric("Volatilitas (EWMA, tahunan)", f"{pk['vol_ewma']:.1f}%", f"rata-rata historis {pk['vol_rata_historis']:.1f}%", delta_color="off")
+    k[4].metric("Volatilitas (EWMA, tahunan)", f"{ew.iloc[-1]:.1f}%", f"rata-rata periode {ew.mean():.1f}%", delta_color="off")
 
-    rentang = st.select_slider("Rentang waktu", ["6 bulan", "1 tahun", "3 tahun", "5 tahun", "Semua"], value="Semua")
-    n = {"6 bulan": 126, "1 tahun": 252, "3 tahun": 756, "5 tahun": 1260, "Semua": len(df)}[rentang]
-    d = df.tail(n)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=d.index, y=d["Close"], name="Harga", line=dict(color=GOLD, width=2)))
+    fig.add_trace(go.Scatter(x=dff.index, y=cf, name="Harga", line=dict(color=GOLD, width=2)))
     for w, col in ((50, BLUE), (200, GREY)):
-        fig.add_trace(go.Scatter(x=d.index, y=c.rolling(w).mean().reindex(d.index), name=f"MA{w}", line=dict(color=col, width=1, dash="dot")))
+        fig.add_trace(go.Scatter(x=dff.index, y=cf.rolling(w).mean(), name=f"MA{w}", line=dict(color=col, width=1.3, dash="dot")))
     fig.update_layout(height=380, margin=dict(t=20, b=10), yaxis_title="USD/oz", legend=dict(orientation="h"))
     st.plotly_chart(fig)
 
-    thn = A.ringkasan_tahun(c)
+    thn = A.ringkasan_tahun(cf)
     a, b = st.columns(2)
     with a:
         yr = thn["Return tahun (%)"].round(1)
-        fig = go.Figure(go.Bar(x=yr.index.astype(str), y=yr.values, marker_color=[BLUE if v >= 0 else RED for v in yr.values],
+        fig = go.Figure(go.Bar(x=yr.index.astype(str), y=yr.values, marker_color=[GREEN if v >= 0 else RED for v in yr.values],
                                text=yr.values, textposition="outside"))
-        fig.update_layout(title="Return per tahun (%)", height=320, margin=dict(t=40, b=10), yaxis_range=[min(yr.min() * 1.4, -5), yr.max() * 1.2])
+        fig.update_layout(title="Return per tahun (%)", height=320, margin=dict(t=40, b=10), yaxis_range=[min(yr.min() * 1.4, -5), max(yr.max() * 1.2, 5)])
         st.plotly_chart(fig)
     with b:
-        draw = (c / c.cummax() - 1) * 100
-        fig = go.Figure(go.Scatter(x=draw.index, y=draw, fill="tozeroy", line=dict(color=RED, width=1)))
+        draw = (cf / cf.cummax() - 1) * 100
+        fig = go.Figure(go.Scatter(x=draw.index, y=draw, fill="tozeroy", line=dict(color=RED, width=1.2), fillcolor=RED_FILL))
         fig.update_layout(title="Penurunan dari puncak (drawdown, %)", height=320, margin=dict(t=40, b=10))
         st.plotly_chart(fig)
     st.dataframe(thn.round(1).T, width="stretch")
-    st.caption("Return tahun dihitung dari hari bursa pertama ke terakhir di tahun itu (2016 mulai Februari, 2026 belum penuh). "
+    st.caption("Return tahun dihitung dari hari bursa pertama ke terakhir di tahun itu pada periode terpilih (tahun di ujung rentang bisa belum penuh). "
                "Volatilitas = simpangan baku return harian × √252.")
 
-    sr = A.statistik_return(ret * 100)
+    sr = A.statistik_return(retf * 100)
     st.markdown("##### Seperti apa sebaran return harian emas?")
     a, b = st.columns([1.3, 1])
     with a:
-        x = ret.dropna() * 100
+        x = retf.dropna() * 100
         xs = np.linspace(x.min(), x.max(), 300)
         pdf = np.exp(-0.5 * ((xs - x.mean()) / x.std()) ** 2) / (x.std() * np.sqrt(2 * np.pi))
         fig = go.Figure()
-        fig.add_trace(go.Histogram(x=x, nbinsx=80, histnorm="probability density", marker_color=GOLD, opacity=.75, name="Return emas"))
-        fig.add_trace(go.Scatter(x=xs, y=pdf, name="Distribusi normal", line=dict(color=BLUE, width=2)))
+        fig.add_trace(go.Histogram(x=x, nbinsx=80, histnorm="probability density", marker_color=GOLD, opacity=.85, name="Return emas"))
+        fig.add_trace(go.Scatter(x=xs, y=pdf, name="Distribusi normal", line=dict(color=BLUE, width=2.5)))
         fig.update_layout(title="Sebaran return harian (%) vs kurva normal", height=320, margin=dict(t=40, b=10), legend=dict(orientation="h"))
         st.plotly_chart(fig)
     with b:
@@ -140,12 +157,12 @@ with t1:
             "Hari turun > 2%": sr["turun2"], "Hari naik > 2%": sr["naik2"]}}).style.format("{:.3f}"), width="stretch")
         st.caption("Excess kurtosis jauh di atas 0 = ekor tebal: kejadian ekstrem lebih sering daripada yang diperkirakan kurva normal, "
                    "jadi ukuran risiko yang mengandaikan normal akan meremehkan risiko nyata.")
-    rv = ret.rolling(20).std() * np.sqrt(252) * 100
-    fig = go.Figure(go.Scatter(x=rv.index, y=rv, line=dict(color=BLUE, width=1.5)))
+    rv = retf.rolling(20).std() * np.sqrt(252) * 100
+    fig = go.Figure(go.Scatter(x=rv.index, y=rv, line=dict(color=BLUE, width=1.6)))
     fig.update_layout(title="Volatilitas bergulir 20 hari (tahunan, %)", height=280, margin=dict(t=40, b=10))
     st.plotly_chart(fig)
-    st.info(f"Ringkasan: selama {len(df):,} hari bursa, harga emas naik dari ${c.iloc[0]:,.0f} ke ${last:,.0f} ({(last / c.iloc[0] - 1) * 100:,.0f}%). "
-            f"Return harian rata-rata {sr['rata']:.3f}%, hari naik {(ret > 0).mean() * 100:.0f}%, hari terburuk {ret.min() * 100:.1f}%, terbaik {ret.max() * 100:+.1f}%.")
+    st.info(f"Ringkasan: selama {len(dff):,} hari bursa, harga emas {'naik' if last >= cf.iloc[0] else 'turun'} dari ${cf.iloc[0]:,.0f} ke ${last:,.0f} ({(last / cf.iloc[0] - 1) * 100:,.0f}%). "
+            f"Return harian rata-rata {sr['rata']:.3f}%, hari naik {(retf > 0).mean() * 100:.0f}%, hari terburuk {retf.min() * 100:.1f}%, terbaik {retf.max() * 100:+.1f}%.")
 
 # ================================================================= 2. DIAGNOSTIK
 with t2:
@@ -207,10 +224,13 @@ with t2:
             st.plotly_chart(fig)
         with b:
             st.dataframe(rs.style.format("{:.2f}", subset=[x for x in rs.columns if x != "Hari"]).format("{:.0f}", subset=["Hari"]), width="stretch")
-        st.info(f"Saat VIX tinggi, volatilitas emas {uji['rasio_std']:.1f}× lebih besar daripada saat VIX rendah (uji Levene p = {uji['levene_p']:.4f}: "
-                f"risiko {'berbeda nyata' if uji['levene_p'] < .05 else 'tidak berbeda nyata'}). Rata-rata return harian "
-                f"{'berbeda' if uji['mw_p'] < .05 else 'tidak berbeda nyata'} (Mann-Whitney p = {uji['mw_p']:.2f}): "
-                "panik pasar membuat emas lebih bergejolak, belum tentu lebih naik.")
+        if np.isnan(uji["levene_p"]):
+            st.info("Pada rentang tanggal ini hari dengan VIX rendah atau tinggi terlalu sedikit untuk diuji. Perlebar rentang tanggal di sidebar.")
+        else:
+            st.info(f"Saat VIX tinggi, volatilitas emas {uji['rasio_std']:.1f}× lebih besar daripada saat VIX rendah (uji Levene p = {uji['levene_p']:.4f}: "
+                    f"risiko {'berbeda nyata' if uji['levene_p'] < .05 else 'tidak berbeda nyata'}). Rata-rata return harian "
+                    f"{'berbeda' if uji['mw_p'] < .05 else 'tidak berbeda nyata'} (Mann-Whitney p = {uji['mw_p']:.2f}): "
+                    "panik pasar membuat emas lebih bergejolak, belum tentu lebih naik.")
         st.markdown("**Apakah korelasi faktor berubah antar rezim?** (korelasi perubahan harian dengan emas)")
         st.dataframe(gaya_korelasi(kv), width="stretch")
 
@@ -234,7 +254,9 @@ with t2:
         st.caption("Jendela 20 hari saling tumpang-tindih, jadi pengamatan efektif jauh lebih sedikit dari kolom 'Hari'; baca sebagai kecenderungan.")
         rata, nn = dg["gab"]
         st.markdown("**Gabungan dua rezim:** rata-rata return emas 20 hari ke depan (%) per kombinasi VIX × arah real yield")
-        tampil = rata.round(2).astype(str).where(nn >= 100, rata.round(2).astype(str) + " *")
+        nn = nn.fillna(0)                                     # kombinasi tanpa hari sama sekali (rentang tanggal pendek)
+        tampil = rata.map(lambda v: "–" if pd.isna(v) else f"{v:.2f}")
+        tampil = tampil.where((nn >= 100) | (nn == 0), tampil + " *")
         tampil.index.name, tampil.columns.name = "VIX", "Real yield 20 hari"
         st.dataframe(tampil, width="stretch")
         st.caption("Tanda * = kurang dari 100 hari, terlalu sedikit untuk dipercaya. Jumlah hari per sel: "
@@ -340,7 +362,7 @@ with t4:
         with st.expander("Mengapa tidak ada pengali 'beli lebih banyak saat murah'?"):
             st.markdown("Aturan klasik ('beli lebih banyak kalau harga jauh di bawah rata-rata 200 hari atau jauh dari puncak') diuji pada data 10 tahun ini. "
                         "Hasilnya tidak mendukung aturan itu:")
-            st.dataframe(dg["ma200"].style.format({"Rata-rata return 63 hari (%)": "{:.2f}", "Median (%)": "{:.2f}", "Hari": "{:.0f}"}), width="stretch")
+            st.dataframe(A.uji_aturan_ma200(df).style.format({"Rata-rata return 63 hari (%)": "{:.2f}", "Median (%)": "{:.2f}", "Hari": "{:.0f}"}), width="stretch")
             st.caption("Harga yang 'mahal' (jauh di atas MA200) justru diikuti return 3 bulan yang tidak lebih buruk, dan turun dari puncak tidak otomatis berarti peluang lebih baik. "
                        "Periode uji didominasi tren naik 2024–2025 dan jendelanya tumpang-tindih, jadi ini bukan bukti kuat, tetapi cukup untuk tidak memakai aturan itu.")
         st.markdown("**Prinsip untuk investor jangka panjang**")

@@ -85,8 +85,11 @@ def rezim_vix(sama: pd.DataFrame) -> dict:
 
     ringkas_tbl = ret.groupby(rez, observed=True).apply(ringkas).unstack().reindex(NAMA_VIX)
     a, b = ret[rez == "Rendah"].dropna(), ret[rez == "Tinggi"].dropna()
-    uji = {"levene_p": float(stats.levene(a, b).pvalue), "mw_p": float(stats.mannwhitneyu(a, b).pvalue),
-           "rasio_std": float(b.std() / a.std())}
+    if len(a) >= 10 and len(b) >= 10:                       # rentang tanggal pendek bisa tanpa hari VIX tinggi/rendah
+        uji = {"levene_p": float(stats.levene(a, b).pvalue), "mw_p": float(stats.mannwhitneyu(a, b).pvalue),
+               "rasio_std": float(b.std() / a.std())}
+    else:
+        uji = {"levene_p": np.nan, "mw_p": np.nan, "rasio_std": np.nan}
 
     chg = perubahan(sama, 1)
     rv = rez.reindex(chg.index)
