@@ -17,8 +17,6 @@ Proyek Lab Data Sains yang membantu membaca pergerakan harga emas dan mengambil 
 | VIX | `VIXCLS` | FRED |
 | Consumer Price Index (CPI) | `CPIAUCSL` | FRED |
 
-Data diambil otomatis setiap dashboard dibuka, jadi tanggal terbaru ikut masuk. CPI berfrekuensi bulanan, sedangkan data lainnya harian.
-
 ## Alat yang Dipakai
 
 - **Google Colab** untuk mengolah data: pengambilan, penggabungan, pengecekan kualitas, dan eksplorasi.
