@@ -11,7 +11,7 @@ Catatan ini mendokumentasikan latar belakang pemilihan proyek, alasan pemilihan 
 2. **Keterkaitan Kuat dengan Indikator Makroekonomi:**
    Harga emas tidak bergerak secara terisolasi; pergerakannya sangat dipengaruhi oleh kondisi makroekonomi seperti tingkat suku bunga riil, nilai tukar dolar AS, inflasi, dan sentimen risiko pasar. Karakteristik multivariat ini menjadikan topik emas sangat ideal untuk dieksplorasi dengan pendekatan sains data.
 3. **Kebutuhan Visualisasi yang Interaktif dan Mudah Dipahami:**
-   Data deret waktu keuangan (*financial time series*) yang mentah sulit dibaca polanya secara langsung. Dengan membangun dashboard interaktif di **[https://teskriuk1.streamlit.app/]( https://lds-k10-lds.streamlit.app/)**, tren historis dan hubungan antarvariabel selama ~10 tahun terakhir dapat dieksplorasi secara visual dan intuitif.
+   Data deret waktu keuangan (*financial time series*) yang mentah sulit dibaca polanya secara langsung. Dengan membangun dashboard interaktif di **[ https://lds-k10-lds.streamlit.app/]( https://lds-k10-lds.streamlit.app/)**, tren historis dan hubungan antarvariabel selama ~10 tahun terakhir dapat dieksplorasi secara visual dan intuitif.
 
 ---
 
