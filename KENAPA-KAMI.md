@@ -1,6 +1,6 @@
 # Kenapa Kami
 
-Catatan ini mendokumentasikan latar belakang pemilihan proyek, alasan pemilihan dataset, serta pertimbangan teknis dan metodologis yang digunakan oleh Kelompok 10 dalam pengembangan proyek dan dashboard **[Analisis Emas & Makroekonomi](https://teskriuk1.streamlit.app/)**.
+Catatan ini mendokumentasikan latar belakang pemilihan proyek, alasan pemilihan dataset, serta pertimbangan teknis dan metodologis yang digunakan oleh Kelompok 10 dalam pengembangan proyek dan dashboard **[Analisis Emas & Makroekonomi]( https://lds-k10-lds.streamlit.app/)**.
 
 ---
 
@@ -11,7 +11,7 @@ Catatan ini mendokumentasikan latar belakang pemilihan proyek, alasan pemilihan 
 2. **Keterkaitan Kuat dengan Indikator Makroekonomi:**
    Harga emas tidak bergerak secara terisolasi; pergerakannya sangat dipengaruhi oleh kondisi makroekonomi seperti tingkat suku bunga riil, nilai tukar dolar AS, inflasi, dan sentimen risiko pasar. Karakteristik multivariat ini menjadikan topik emas sangat ideal untuk dieksplorasi dengan pendekatan sains data.
 3. **Kebutuhan Visualisasi yang Interaktif dan Mudah Dipahami:**
-   Data deret waktu keuangan (*financial time series*) yang mentah sulit dibaca polanya secara langsung. Dengan membangun dashboard interaktif di **[https://teskriuk1.streamlit.app/](https://teskriuk1.streamlit.app/)**, tren historis dan hubungan antarvariabel selama ~10 tahun terakhir dapat dieksplorasi secara visual dan intuitif.
+   Data deret waktu keuangan (*financial time series*) yang mentah sulit dibaca polanya secara langsung. Dengan membangun dashboard interaktif di **[https://teskriuk1.streamlit.app/]( https://lds-k10-lds.streamlit.app/)**, tren historis dan hubungan antarvariabel selama ~10 tahun terakhir dapat dieksplorasi secara visual dan intuitif.
 
 ---
 
@@ -36,6 +36,6 @@ Proyek ini menggabungkan **lima dataset utama** dengan cakupan historis sekitar 
 * **Kenapa Memilih Rentang Waktu ~10 Tahun:**
   Periode 10 tahun cukup panjang untuk melihat siklus ekonomi dan korelasi jangka menengah–panjang, namun tetap relevan dengan dinamika pasar keuangan modern.
 * **Kenapa Menggunakan Streamlit:**
-  Streamlit memungkinkan tim membangun antarmuka dashboard analitik berbasis Python dengan cepat, ringan, dan langsung dapat diakses oleh siapa saja melalui tautan web ([https://teskriuk1.streamlit.app/](https://teskriuk1.streamlit.app/)).
+  Streamlit memungkinkan tim membangun antarmuka dashboard analitik berbasis Python dengan cepat, ringan, dan langsung dapat diakses oleh siapa saja melalui tautan web ([ https://lds-k10-lds.streamlit.app/]( https://lds-k10-lds.streamlit.app/)).
 * **Kenapa Menggunakan Git & GitHub:**
   Untuk menjaga keteraturan alur kerja kelompok (*version control*), memisahkan pekerjaan pada branch masing-masing, serta mendokumentasikan seluruh artefak proyek secara transparan.
