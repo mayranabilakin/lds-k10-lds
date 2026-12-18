@@ -1,6 +1,6 @@
 # Catatan Riset Awal: Analisis Harga Emas (`GC=F`) & Faktor Makroekonomi
 
-Dokumen ini berisi catatan riset awal (*preliminary research*) untuk proyek analisis pergerakan harga emas berjangka dan indikator makroekonomi selama ~10 tahun terakhir, yang juga menjadi dasar pengembangan dashboard **[https://teskriuk1.streamlit.app/](https://teskriuk1.streamlit.app/)**.
+Dokumen ini berisi catatan riset awal (*preliminary research*) untuk proyek analisis pergerakan harga emas berjangka dan indikator makroekonomi selama ~10 tahun terakhir, yang juga menjadi dasar pengembangan dashboard **[https://lds-k10-lds.streamlit.app/](https://lds-k10-lds.streamlit.app/)**.
 
 ---
 
