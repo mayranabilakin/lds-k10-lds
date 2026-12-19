@@ -98,12 +98,3 @@ Sebelum dilakukan analisis statistik dan korelasi, terdapat beberapa kondisi dat
    Seri harian dari FRED (`DTWEXBGS`, `DFII10`, `VIXCLS`) mengandung baris dengan nilai kosong pada hari libur bank/pasar, dan pada `CPIAUCSL` terdapat observasi kosong (mis. `2025-10-01`). Diperlukan strategi pembersihan yang konsisten (seperti *inner join* tanggal perdagangan aktif atau *forward-fill* terbatas sesuai konteks variabel).
 3. **Stasioneritas & Skala:**
    Karena harga emas dan indeks harga konsumen berupa level harga yang cenderung memiliki tren, analisis korelasi dan pemodelan perlu mempertimbangkan transformasi seperti *daily/monthly return* atau perubahan persentase (*percentage change*) agar terhindar dari *spurious correlation*.
-
----
-
-## 6. Rencana Langkah Riset Selanjutnya
-
-- [ ] **Tahap 1 — Konsolidasi & Pembersihan Data:** Menggabungkan kelima dataset berdasarkan tanggal, menangani nilai kosong, dan menyelaraskan frekuensi `CPIAUCSL`.
-- [ ] **Tahap 2 — *Exploratory Data Analysis* (EDA):** Menghitung statistik deskriptif, memvisualisasikan tren historis ~10 tahun, menganalisis distribusi *return*, serta menghitung korelasi statis maupun *rolling correlation*.
-- [ ] **Tahap 3 — Analisis Rezim & Pendalaman:** Membandingkan perilaku harga emas pada periode volatilitas tinggi vs rendah serta periode perubahan *real yield*.
-- [ ] **Tahap 4 — Sinkronisasi Dashboard:** Memastikan temuan utama dan visualisasi riset tercermin dengan jelas pada dashboard.
