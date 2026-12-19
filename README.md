@@ -1,6 +1,6 @@
 # Dashboard Keputusan Harga Emas (Kelompok 10)
 
-Proyek Lab Data Sains yang membantu membaca pergerakan harga emas dan mengambil keputusan berdasarkan data. Dashboard menjawab empat pertanyaan:
+Proyek Lab. Data Sains yang membantu membaca pergerakan harga emas dan mengambil keputusan berdasarkan data. Dashboard menjawab empat pertanyaan:
 
 1. **Deskriptif**: apa yang terjadi pada harga emas?
 2. **Diagnostik**: mengapa harga bergerak, dan faktor makro apa yang berpengaruh?
